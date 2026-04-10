@@ -1,0 +1,21 @@
+# ============================================
+# Switch Site-B — Catalyst 2960
+# ============================================
+
+# Create VLANs
+vlan 30
+ name DATA_B
+vlan 31
+ name VOICE_B
+exit
+
+# Access ports (PC + IP Phone)
+interface range FastEthernet0/2 - 3
+ switchport mode access
+ switchport access vlan 30
+ switchport voice vlan 31
+ spanning-tree portfast
+
+# Trunk uplink to CME Router
+interface FastEthernet0/1
+ switchport mode trunk

@@ -1,0 +1,53 @@
+# ============================================
+# CME Router — Site-A
+# ============================================
+
+# --- Inter-VLAN Routing (Router-on-a-Stick) ---
+interface FastEthernet0/1.10
+ encapsulation dot1Q 10
+ ip address 10.10.10.1 255.255.255.0
+
+interface FastEthernet0/1.11
+ encapsulation dot1Q 11
+ ip address 192.168.90.1 255.255.255.0
+
+# --- DHCP Pool — Data ---
+ip dhcp pool DATA_A
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+
+# --- DHCP Pool — Voice (Option 150 for IP Phones TFTP) ---
+ip dhcp pool VOICE_A
+ network 192.168.90.0 255.255.255.0
+ default-router 192.168.90.1
+ option 150 ip 192.168.90.1
+
+# --- Telephony Service (CME) ---
+telephony-service
+ max-ephones 10
+ max-dn 10
+ ip source-address 192.168.90.1 port 2000
+ auto assign 1 to 10
+
+ephone-dn 1
+ number 1001
+
+ephone-dn 2
+ number 1002
+
+ephone 1
+ mac-address 0001.632E.78EB
+ type 7960
+ button 1:1
+
+# --- OSPF Dynamic Routing ---
+router ospf 30
+ router-id 1.1.1.1
+ network 20.20.20.0 0.0.0.3 area 0
+ network 192.168.90.0 0.0.0.255 area 0
+ network 10.10.10.0 0.0.0.255 area 0
+
+# --- Dial-Peer VoIP — to Site-B (extensions 2XXX) ---
+dial-peer voice 1 voip
+ destination-pattern 2...
+ session target ipv4:192.168.100.1

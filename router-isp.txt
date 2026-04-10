@@ -1,0 +1,16 @@
+# ISP Router — Core Network
+# ============================================
+
+interface FastEthernet0/0
+ ip address 20.20.20.1 255.255.255.252
+ no shutdown
+
+interface FastEthernet0/1
+ ip address 20.20.20.5 255.255.255.252
+ no shutdown
+
+# --- OSPF (bridges Site-A and Site-B) ---
+router ospf 30
+ router-id 3.3.3.1
+ network 20.20.20.0 0.0.0.3 area 0
+ network 20.20.20.4 0.0.0.3 area 0
